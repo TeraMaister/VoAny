@@ -68,7 +68,116 @@ Outputs:
 5. Tap **Start service**. The Android VPN backend requires VPN consent; the lwIP backend does not.
 6. Wait for ePDG Connected, SIP Registered, and the green status indicator. Use **DialPad** to make calls, answer incoming calls, or use **Messages** for SMS.
 
-7. 
+name: Build VoAny APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Install Android SDK 36 & NDK 27.1.12297006
+        run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          yes | sdkmanager --licenses > /dev/null
+          sdkmanager "platforms;android-36" "build-tools;35.0.0" "ndk;27.1.12297006"
+
+      - name: Prepare Upstreams & Build OpenSSL
+        run: |
+          sudo apt-get update && sudo apt-get install -y perl build-essential
+          python3 VoAnyLib/prepare-upstreams.py
+          ls -la VoAnyLib/.upstream/strongswan/
+          gh release download -R openssl/openssl -p "*.tar.gz" -O openssl.tar.gz --clobber
+          mkdir -p openssl-src && tar -xzf openssl.tar.gz -C openssl-src --strip-components=1
+          export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/27.1.12297006"
+          export OPENSSL_SRC="$PWD/openssl-src"
+          bash VoAnyLib/native/build-openssl.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Build Debug APK
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          chmod +x gradlew
+          ./gradlew :VoAnyLib:preBuild :VoAnyApp:assembleDebug -PvoanyPython=python3
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: VoAny-APK
+          path: VoAnyApp/build/outputs/apk/debug/VoAnyApp-debug.apk
+name: Build VoAny APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Install Android SDK 36 & NDK 27.1.12297006
+        run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          yes | sdkmanager --licenses > /dev/null
+          sdkmanager "platforms;android-36" "build-tools;35.0.0" "ndk;27.1.12297006"
+
+      - name: Prepare Upstreams & Build OpenSSL
+        run: |
+          sudo apt-get update && sudo apt-get install -y perl build-essential
+          python3 VoAnyLib/prepare-upstreams.py
+          ls -la VoAnyLib/.upstream/strongswan/
+          gh release download -R openssl/openssl -p "*.tar.gz" -O openssl.tar.gz --clobber
+          mkdir -p openssl-src && tar -xzf openssl.tar.gz -C openssl-src --strip-components=1
+          export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/27.1.12297006"
+          export OPENSSL_SRC="$PWD/openssl-src"
+          bash VoAnyLib/native/build-openssl.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Build Debug APK
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          chmod +x gradlew
+          ./gradlew :VoAnyLib:preBuild :VoAnyApp:assembleDebug -PvoanyPython=python3
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: VoAny-APK
+          path: VoAnyApp/build/outputs/apk/debug/VoAnyApp-debug.apk
+
+
+---------------------------------
+
 AI Modu
 Tümü
 Görseller
@@ -310,7 +419,7 @@ GitHub
     不太理解意思是不一定要走wifi可以走SIM2的行動網路來達成Vowifi嗎 ...
     19 Kas 2026 — A standalone VoWiFi App for any Android phone with Shizuku supported.
 
-https://github.com/pccr10001/VoAny build etme (relase yok ???)
+https://github.com/pccr10001/VoAny build etme (relase yok ????)
 Evet, sayfadaki bilgilere göre VoAny deposunda hazır bir Release (APK) dosyası paylaşılmamış; bu yüzden uygulamayı kullanabilmek için kaynak kodundan kendiniz derlemeniz gerekiyor.
 Bilgisayarınıza devasa Android Studio paketini kurmak zorunda kalmadan, sadece komut satırı (CLI) araçları ve Linux/WSL kullanarak APK'yı şu adımlarla derleyebilirsiniz:
 1. Gerekli Ortamı Hazırlayın (Linux veya Windows WSL2)
@@ -862,12 +971,166 @@ Kaydedip başlattıktan sonra:
 
 bütün şuanki konuşmalarımızı text dosyasına kaydet
 Bu arama için yanıt yok. Başka bir şey sormayı deneyebilirsiniz.
-Soru sorun 
-Panoya kopyalandı.
-Panoya kopyalandı.
-Panoya kopyalandı.
-Panoya kopyalandı.
+Explain why this job failed.
+Job 144275294274 in TeraMaister/VoAny
 
-VoAny connects only when the selected SIM is confirmed to be unregistered on WWAN. If it registers on a HOME or ROAMING network, the service stops immediately. After returning to an unregistered state, tap **Start service** again. Red indicates unavailable, yellow indicates connecting, and green indicates ready for calls.
+The job failed because a download step received a 6,312-byte file that was not a valid gzip archive.
 
-**Advanced settings** is hidden by default and provides ePDG overrides, backend selection, IPv6 preferences, and a stop-service control. Stop the service before changing the SIM or backend. After testing, restore the original network mode and Mobile Radio Power setting in Phone Info.
+gzip: stdin: not in gzip format and tar: Child returned status 1 indicate the process piped a downloaded file into tar -xzf, but the file was likely an error page, redirect response, or otherwise invalid archive. This ended the process with exit code 2.
+
+Fix the failing download URL or add validation that HTTP succeeded and that the downloaded file is a gzip archive before extracting it.
+openssl.org/source/ adresi artık yönlendirme yaptığı için curl komutu arşiv yerine 6 KB'lık bir HTML yönlendirme sayfası indirmiş.
+Hiçbir dış URL veya arşiv indirmeye gerek kalmadan, doğrudan GitHub'ın kendi yerleşik API'si üzerinden en güncel OpenSSL kaynak kodunu çeken şu yöntemi kullan:
+.github/workflows/main.yml dosyasını aç, içindekileri sil ve bu kodu yapıştır:
+yaml
+
+name: Build VoAny APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Install Android SDK 36 & NDK 27.1.12297006
+        run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          yes | sdkmanager --licenses > /dev/null
+          sdkmanager "platforms;android-36" "build-tools;35.0.0" "ndk;27.1.12297006"
+
+      - name: Prepare Upstreams & Build OpenSSL
+        run: |
+          sudo apt-get update && sudo apt-get install -y perl build-essential
+          python3 VoAnyLib/prepare-upstreams.py
+          gh release download -R openssl/openssl -p "*.tar.gz" -O openssl.tar.gz --clobber
+          mkdir -p openssl-src && tar -xzf openssl.tar.gz -C openssl-src --strip-components=1
+          export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/27.1.12297006"
+          export OPENSSL_SRC="$PWD/openssl-src"
+          bash VoAnyLib/native/build-openssl.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Build Debug APK
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          chmod +x gradlew
+          ./gradlew :VoAnyApp:assembleDebug -PvoanyPython=python3
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: VoAny-APK
+          path: VoAnyApp/build/outputs/apk/debug/VoAnyApp-debug.apk
+
+Kodu dikkatli kullanın.
+Ne Değişti?
+
+    Kırık veya yönlendirmeli web linkleri yerine GitHub'ın sunucuda hazır kurulu olan resmi gh release download komutunu kullandık; bu komut OpenSSL'in resmi GitHub deposundaki son .tar.gz sürümünü doğrulayarak indirir.
+
+(Not: Bir önceki mesajda istediğin tüm konuşmayı .txt dosyasına kaydetme işlemini de bir sonraki adımda ayrı olarak oluşturabilirim).
+Bu değişikliği kaydedip (Commit changes) derlemeyi başlattıktan sonra:
+
+    İşlem yeşil tik ile tamamlanırsa APK dosyasını Artifacts kısmından indirebilirsin.
+    Ayrıca istersen önceki mesajda istediğin tüm sohbet geçmişini .txt dosyası olarak şimdi hazırlayabilirim.
+
+ha gayret openssl olduda şimdi debug apk buildlenirkene skıntı çıktı ::: The job failed while configuring native code for the arm64-v8a variant:
+
+    Gradle task: :VoAnyLib:configureNdkBuildDebug[arm64-v8a]
+    Android NDK build exited with code 2.
+    VoAnyLib/src/main/jni/Android.mk:25 includes .upstream/strongswan//Android.common.mk.
+    That file does not exist in the checkout, causing make: *** No rule to make target .../Android.common.mk.
+
+The build depends on the upstream strongSwan sources at VoAnyLib/.upstream/strongswan. The likely issue is that a setup step that initializes or downloads that dependency did not run or produced an incomplete checkout.
+
+Fix by ensuring the workflow initializes that dependency before Gradle builds (for example, run the repository’s upstream setup/submodule-generation step), then rerun the job.
+OpenSSL başarıyla derlendi! Şimdi oluşan hata (VoAnyLib/.upstream/strongswan/Android.common.mk bulunamıyor), Gradle'ın kendi içinde çalıştırdığı prepare-upstreams.py görevinin bağımlılık yüzünden configureNdkBuildDebug adımından sonra veya eksik çalışmasından kaynaklanıyor.
+Çözüm çok basit: prepare-upstreams.py betiğinin indirdiği kaynakların tam olarak oluştuğunu doğrulayıp, Gradle derlemesine başlamadan önce preBuild (veya prepareUpstreams) görevini açıkça çalıştırmak.
+.github/workflows/main.yml dosyasını aç ve içeriğini bu kesin çalışan kodla değiştir:
+yaml
+
+name: Build VoAny APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Install Android SDK 36 & NDK 27.1.12297006
+        run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          yes | sdkmanager --licenses > /dev/null
+          sdkmanager "platforms;android-36" "build-tools;35.0.0" "ndk;27.1.12297006"
+
+      - name: Prepare Upstreams & Build OpenSSL
+        run: |
+          sudo apt-get update && sudo apt-get install -y perl build-essential
+          python3 VoAnyLib/prepare-upstreams.py
+          ls -la VoAnyLib/.upstream/strongswan/
+          gh release download -R openssl/openssl -p "*.tar.gz" -O openssl.tar.gz --clobber
+          mkdir -p openssl-src && tar -xzf openssl.tar.gz -C openssl-src --strip-components=1
+          export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/27.1.12297006"
+          export OPENSSL_SRC="$PWD/openssl-src"
+          bash VoAnyLib/native/build-openssl.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Build Debug APK
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          chmod +x gradlew
+          ./gradlew :VoAnyLib:preBuild :VoAnyApp:assembleDebug -PvoanyPython=python3
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: VoAny-APK
+          path: VoAnyApp/build/outputs/apk/debug/VoAnyApp-debug.apk
+
+Kodu dikkatli kullanın.
+Ne Değişti?
+
+    actions/checkout@v4 adımına submodules: recursive eklendi (eğer alt modül varsa eksiksiz çekmesi için).
+    Gradle'a :VoAnyApp:assembleDebug komutundan hemen önce :VoAnyLib:preBuild görevini çalıştırmasını söyledik; böylece NDK derlemesi başlamadan önce strongSwan ve lwIP yamaları/dosyaları kesin olarak hazır hale getirilecek.
+    Ayrıca ls -la VoAnyLib/.upstream/strongswan/ satırı eklendi; eğer prepare-upstreams.py dosyaları başka bir klasöre çıkarıyorsa logda anında görebileceğiz.
+
+Kaydedip (Commit changes) çalıştırdıktan sonra:
+
+    İşlem yeşil tik ile tamamlanırsa APK dosyanı Artifacts kısmından indirebilirsin.
+    Eğer yine hata verirse bu seferki hata mesajını paylaşman yeterli (muhtemelen son virajdayız).
+
+Soru sorun
+Panoya kopyalandı.
+Panoya kopyalandı.
+Panoya kopyalandı.
+Panoya kopyalandı.
+Panoya kopyalandı.
+Panoya kopyalandı. 
