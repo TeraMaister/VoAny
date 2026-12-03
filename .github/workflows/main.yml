@@ -19,12 +19,10 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android SDK 36 & NDK 27.1.12297006
         run: |
-          yes | sdkmanager --licenses
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          yes | sdkmanager --licenses > /dev/null
           sdkmanager "platforms;android-36" "build-tools;35.0.0" "ndk;27.1.12297006"
 
       - name: Prepare Upstreams & Build OpenSSL
@@ -33,8 +31,8 @@ jobs:
           python3 VoAnyLib/prepare-upstreams.py
           curl -LO https://github.com
           tar -xzf openssl-3.5.4.tar.gz
-          export ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/27.1.12297006
-          export OPENSSL_SRC=$PWD/openssl-3.5.4
+          export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/27.1.12297006"
+          export OPENSSL_SRC="$PWD/openssl-3.5.4"
           bash VoAnyLib/native/build-openssl.sh
 
       - name: Build Debug APK
