@@ -29,10 +29,9 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y perl build-essential
           python3 VoAnyLib/prepare-upstreams.py
-          curl -LO https://github.com
-          tar -xzf openssl-3.5.4.tar.gz
+          git clone --depth 1 --branch openssl-3.5.4 https://github.com openssl-src || git clone --depth 1 --branch openssl-3.5 https://github.com openssl-src
           export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/27.1.12297006"
-          export OPENSSL_SRC="$PWD/openssl-3.5.4"
+          export OPENSSL_SRC="$PWD/openssl-src"
           bash VoAnyLib/native/build-openssl.sh
 
       - name: Build Debug APK
