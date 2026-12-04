@@ -45,6 +45,12 @@ jobs:
           grep -F "strongswan_VERSION := \"$STRONGSWAN_VERSION\"" \
             "$STRONGSWAN_DIR/Android.common.mk"
 
+          # strongSwan's Android.mk expects generated ASN.1 OID sources.
+          # They are produced from oid.pl + oid.txt by the upstream build.
+          (cd "$STRONGSWAN_DIR/src/libstrongswan/asn1" && perl oid.pl)
+          test -s "$STRONGSWAN_DIR/src/libstrongswan/asn1/oid.c"
+          test -s "$STRONGSWAN_DIR/src/libstrongswan/asn1/oid.h"
+
           gh release download -R openssl/openssl -p "*.tar.gz" -O openssl.tar.gz --clobber
           mkdir -p openssl-src && tar -xzf openssl.tar.gz -C openssl-src --strip-components=1
           export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/27.1.12297006"
