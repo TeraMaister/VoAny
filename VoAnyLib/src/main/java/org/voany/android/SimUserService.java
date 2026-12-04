@@ -70,11 +70,17 @@ public class SimUserService extends ISimBridge.Stub {
     private volatile StateCallback stateCallback;
     private static Bundle registration(ServiceState service){
         Bundle result=new Bundle();boolean known=false,home=false,roaming=false;
-        try{if(service!=null)for(Object info:(List<?>)ServiceState.class.getMethod("getNetworkRegistrationInfoList").invoke(service)){
-            int transport=(int)info.getClass().getMethod("getTransportType").invoke(info);if(transport!=1)continue;
-            int state=(int)info.getClass().getMethod("getRegistrationState").invoke(info);
-            known=true;home|=state==1;roaming|=state==5;
-        }}catch(Exception e){known=false;}
+        if(service!=null && service.getState()==ServiceState.STATE_POWER_OFF){
+            // Airplane mode can power down WWAN while the SIM remains present and ready.
+            // Treat this explicit modem-off state as isolated from the cellular network.
+            known=true;
+        }else{
+            try{if(service!=null)for(Object info:(List<?>)ServiceState.class.getMethod("getNetworkRegistrationInfoList").invoke(service)){
+                int transport=(int)info.getClass().getMethod("getTransportType").invoke(info);if(transport!=1)continue;
+                int state=(int)info.getClass().getMethod("getRegistrationState").invoke(info);
+                known=true;home|=state==1;roaming|=state==5;
+            }}catch(Exception e){known=false;}
+        }
         result.putString("registration",!known ? "UNKNOWN" : roaming ? "ROAMING" : home ? "HOME" : "NOT_REGISTERED");
         result.putBoolean("isolated",known && !home && !roaming);return result;
     }
