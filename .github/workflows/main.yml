@@ -31,7 +31,20 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y perl build-essential
           python3 VoAnyLib/prepare-upstreams.py
-          ls -la VoAnyLib/.upstream/strongswan/
+
+          # strongSwan's Git checkout contains Android.common.mk.in, while
+          # Android.mk includes the generated Android.common.mk. Generate it
+          # the same way as strongSwan's top-level Makefile.am does.
+          STRONGSWAN_DIR="VoAnyLib/.upstream/strongswan"
+          STRONGSWAN_VERSION="$(sed -n 's/^AC_INIT(\[strongSwan\],\[\([^]]*\)\]).*/\1/p' "$STRONGSWAN_DIR/configure.ac" | head -n 1)"
+          test -n "$STRONGSWAN_VERSION"
+          sed "s/@PACKAGE_VERSION@/$STRONGSWAN_VERSION/g" \
+            "$STRONGSWAN_DIR/Android.common.mk.in" \
+            > "$STRONGSWAN_DIR/Android.common.mk"
+          test -s "$STRONGSWAN_DIR/Android.common.mk"
+          grep -F "strongswan_VERSION := \"$STRONGSWAN_VERSION\"" \
+            "$STRONGSWAN_DIR/Android.common.mk"
+
           gh release download -R openssl/openssl -p "*.tar.gz" -O openssl.tar.gz --clobber
           mkdir -p openssl-src && tar -xzf openssl.tar.gz -C openssl-src --strip-components=1
           export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/27.1.12297006"
