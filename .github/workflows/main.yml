@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - fix-airplane-mode-radio-off
 
 permissions:
   contents: read
