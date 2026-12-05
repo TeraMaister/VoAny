@@ -12,7 +12,7 @@ It is an engineering inventory, not legal advice or a representation that every 
 - Pinned commit: `23eb1e09455f5976b9411586e5cb669798f68836`
 - Lock file: `VoAnyLib/upstream.lock.json`
 - Build integration: `VoAnyLib/src/main/jni/Android.mk`
-- License: GNU General Public License, version 2 or (at your option) any later version (GPL-2.0-or-later), subject to the upstream special exception reproduced in `LICENSES/strongswan-LICENSE.txt`.
+- License: GNU General Public License, version 2 or (at your option) any later version (GPL-2.0-or-later), subject to the upstream special exception reproduced in `LICENSES/strongswan-LICENSE.txt`. The complete GPL version 2 text is in `LICENSES/GPL-2.0.txt`.
 - Use: native IKE/IPsec engine and Android bridge; Java sources under `org.strongswan.android` also retain upstream GPL headers.
 - Local changes: VoAny contains modifications to the Android VPN service and transport integration. Review each modified upstream file and retain its original notices.
 - Important: the upstream linking exception is limited to the LGPL and qualifying OpenSSL code described in the upstream license. It is not a blanket exception for arbitrary third-party libraries or VoWiFi projects.
@@ -32,7 +32,7 @@ It is an engineering inventory, not legal advice or a representation that every 
 - Upstream: https://github.com/RikkaApps/Shizuku
 - Declared artifacts: `dev.rikka.shizuku:api:13.1.5` and `dev.rikka.shizuku:provider:13.1.5`
 - Declaration: `VoAnyLib/build.gradle`
-- Upstream repository license: Apache License 2.0.
+- Upstream repository license: Apache License 2.0; the license text is included as `LICENSES/Apache-2.0.txt`.
 - Use: Android-side Shizuku API/provider dependency.
 - Verification limitation: the repository-level license was checked; the exact published artifacts, their transitive dependencies, and any artifact-specific NOTICE files still need to be checked against the resolved Gradle dependency graph.
 
